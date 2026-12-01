@@ -464,7 +464,7 @@ function frame(now) {
   use(.12); arcGuide(cx, L, guide);
   const spot = sunSpot(P), size = sunSize(A.sky) * (1 - f) + sunSize(B.sky) * f;
   if (share.summer > .02) { cx.save(); cx.translate(spot.x, spot.y); cx.rotate(time / 9000); cx.fillStyle = L.sun; for (let i = 0; i < 14; i++) { cx.globalAlpha = .07 * share.summer; cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, 330 + 40 * Math.sin(time / 700 + i), i * TAU / 14, i * TAU / 14 + .17); cx.fill(); } cx.restore(); }
-  [[A, 1 - f], [B, f]].forEach(([s, a]) => { if (a <= .001 || (B === A && s === B && a === 0)) return; enter(s); if (s === current && F.playing) { const day = Math.max(1, Math.ceil(s.t * 3) / 3); if (day !== s.sunDay) { s.sunDay = day; s.sun = paintSun(LA, day); } } cx.globalAlpha = B === A ? 1 : a; const w = s.sun.width * size, h = s.sun.height * size; cx.save(); cx.translate(spot.x, spot.y); cx.rotate(P * 1.3); cx.drawImage(s.sun, -w / 2, -h / 2, w, h); cx.restore(); });
+  [[A, 1 - f], [B, f]].forEach(([s, a]) => { if (a <= .001 || (B === A && s === B && a === 0)) return; enter(s); if (s === current && F.playing) { const day = Math.max(1, Math.ceil(s.t * 3) / 3); if (day !== s.sunDay) { s.sunDay = day; s.sun = paintSun(LA, day); } } cx.globalAlpha = B === A ? 1 : a; const w = s.sun.width * size, h = s.sun.height * size; cx.save(); cx.translate(spot.x, spot.y); cx.rotate((P - s.i) * 1.3); cx.drawImage(s.sun, -w / 2, -h / 2, w, h); cx.restore(); });
   cx.globalAlpha = 1;
   if (!hinted && F.sel < 0) { const nudge = Math.sin(time / 380) * 10; cx.globalAlpha = .75; cx.fillStyle = L.name === "dusk" ? "#fff2d8" : "#4a352a"; cx.font = "bold 22px Georgia, serif"; cx.textAlign = "center"; cx.fillText("‹   drag the sun   ›", spot.x + nudge, spot.y + 122); cx.globalAlpha = 1; }
   // clouds ride the same wind
@@ -475,7 +475,7 @@ function frame(now) {
   [[A, 1 - f], [B, f]].forEach(([s, a]) => { if (a <= .02) return; enter(s); use(.2); arrived(M.birds).forEach((d, i) => { const side = i % 2 ? 1 : -1, k = Math.ceil(i / 2), lead = (700 + time / 60) % (CW + 500) - 250 - OX + (s === A ? f * 900 : (f - 1) * 900); cx.globalAlpha = a; bird(cx, lead - k * 52, 205 + side * k * 21 + Math.sin(time / 800 + i) * 5, 17, time / 210 + i * .8, SEASONS[s.sky]); }); });
   cx.globalAlpha = 1;
   use(.3); mountainsBlend(cx, L, A, B, f);
-  if (guide > .05) { use(.12); const s = f < .5 ? A : B, w = s.sun.width * size, h = s.sun.height * size; cx.globalAlpha = guide * .45; cx.save(); cx.translate(spot.x, spot.y); cx.rotate(P * 1.3); cx.drawImage(s.sun, -w / 2, -h / 2, w, h); cx.restore(); cx.globalAlpha = 1; }
+  if (guide > .05) { use(.12); const s = f < .5 ? A : B, w = s.sun.width * size, h = s.sun.height * size; cx.globalAlpha = guide * .45; cx.save(); cx.translate(spot.x, spot.y); cx.rotate((P - s.i) * 1.3); cx.drawImage(s.sun, -w / 2, -h / 2, w, h); cx.restore(); cx.globalAlpha = 1; }
 
   [0, 1, 2, 3].forEach(layer => {
     const depth = PLANE[layer][4]; use(depth);
