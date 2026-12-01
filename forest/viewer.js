@@ -1,6 +1,6 @@
 /* clickdust viewer. Data arrives in window.CLICKDUST_MONTHS (see landscape/model.py).
    tree = one Claude Code session, cloud of leaves = one message, red = you, gold = Claude,
-   left to right = the month, near and large = bigger sessions, mountains = typing per day,
+   left to right = the month, near and large = bigger sessions, dark mountains = typing per day, gold = Claude's output,
    sun flares = pointer movements, dry leaves = clicks, animals = focused days, free weekends, late nights. */
 (() => {
 "use strict";
@@ -267,18 +267,6 @@ function paintSun(L, upToDay) {
   disc(R * .7, ink, .95, .015); disc(R * .46, "#fbe6b0", .34, .06);
   return c;
 }
-function mountains(g, L, t) {                                     // typing per day: x is the day, as for the trees
-  const daily = M.daily.map((v, d) => v * clamp(t - d, 0, 1)), busiest = Math.max(9000, ...M.daily);
-  const at = x => { const i = (x - 80) / 1440 * DAYS - .5; let v = 0, n = 0; daily.forEach((q, j) => { const k = Math.exp(-(((i - j) / .95) ** 2)); v += q * k; n += k; }); return v / (n + .02); };     // eases to flat beyond the ends of the month
-  [[L.hills[0], .8, 505, 350, 46, 3], [L.hills[1], .95, 566, 250, 0, 8]].forEach(([colour, alpha, base, tall, shift, seed]) => {
-    const r = rand(seed), p = r() * 9, q = r() * 9, grad = g.createLinearGradient(0, base - tall - 40, 0, base + 30);
-    grad.addColorStop(0, colour); grad.addColorStop(1, L.name === "dusk" ? colour : mix(colour, L.haze, .6));
-    g.globalAlpha = L.name === "dusk" ? 1 : alpha; g.fillStyle = grad; g.beginPath(); g.moveTo(-900, FH + 600);
-    for (let x = -900; x <= FW + 900; x += 8) g.lineTo(x, base - 36 - at(x + shift) / busiest * tall - Math.sin(x / 210 + p) * 18 - Math.sin(x / 53 + q) * 6);
-    g.lineTo(FW + 900, FH + 600); g.fill();
-  });
-  g.globalAlpha = 1;
-}
 function land(g, y, wave, colour, seed) {
   const r = rand(seed), p = r() * 9, grad = g.createLinearGradient(0, y - wave, 0, FH + 60);
   grad.addColorStop(0, colour[0]); grad.addColorStop(1, colour[1]); g.fillStyle = grad; g.beginPath(); g.moveTo(-1400, FH + 900);
@@ -382,15 +370,17 @@ const sunSize = sky => ({ winter: .84, spring: .98, summer: 1.14, autumn: 1 })[s
 const onScreen = q => { const l = lens(.12); return [q.x * l.z + l.x, q.y * l.z + l.y]; };
 const overSun = (mx, my) => { const [x, y] = onScreen(sunSpot(P)); return Math.hypot(mx - x, my - y) < 125; };
 
-function mountainsBlend(g, L, A, B, f) {
-  const shape = s => { const daily = s.M.daily.map((v, d) => v * clamp(s.t - d, 0, 1)), busiest = Math.max(9000, ...s.M.daily), days = s.M.days;
+function mountainsBlend(g, L, A, B, f) {   // x is the day, as for the trees; two months blend while the sun moves
+  const shape = (s, key, floor) => { const values = s.M[key] || [], daily = values.map((v, d) => v * clamp(s.t - d, 0, 1)), busiest = Math.max(floor, ...values), days = s.M.days;
     return x => { const i = (x - 80) / 1440 * days - .5; let v = 0, n = 0; daily.forEach((q, j) => { const k = Math.exp(-(((i - j) / .95) ** 2)); v += q * k; n += k; }); return v / (n + .02) / busiest; }; };
-  const one = shape(A), two = f > 0 ? shape(B) : one;
-  [[L.hills[0], .8, 505, 350, 46, 3], [L.hills[1], .95, 566, 250, 0, 8]].forEach(([colour, alpha, base, tall, shift, seed]) => {
+  const gold = mix(L.hills[0], L.name === "dusk" ? "#f2b33d" : "#e3a21c", L.name === "dusk" ? .45 : .55);
+  // behind: what Claude wrote each day; in front: what was typed. Each against its own busiest day.
+  [["claude", 100000, gold, .8, 505, 275, 3], ["daily", 9000, L.hills[1], .95, 566, 250, 8]].forEach(([key, floor, colour, alpha, base, tall, seed]) => {
+    const one = shape(A, key, floor), two = f > 0 ? shape(B, key, floor) : one;
     const r = rand(seed), p = r() * 9, q = r() * 9, grad = g.createLinearGradient(0, base - tall - 40, 0, base + 30);
     grad.addColorStop(0, colour); grad.addColorStop(1, L.name === "dusk" ? colour : mix(colour, L.haze, .6));
     g.globalAlpha = L.name === "dusk" ? 1 : alpha; g.fillStyle = grad; g.beginPath(); g.moveTo(-900, FH + 600);
-    for (let x = -900; x <= FW + 900; x += 8) { const h = one(x + shift) * (1 - f) + (f > 0 ? two(x + shift) * f : 0); g.lineTo(x, base - 36 - h * tall - Math.sin(x / 210 + p) * 18 - Math.sin(x / 53 + q) * 6); }
+    for (let x = -900; x <= FW + 900; x += 8) { const h = one(x) * (1 - f) + (f > 0 ? two(x) * f : 0); g.lineTo(x, base - 36 - h * tall - Math.sin(x / 210 + p) * 18 - Math.sin(x / 53 + q) * 6); }
     g.lineTo(FW + 900, FH + 600); g.fill();
   });
   g.globalAlpha = 1;
@@ -630,7 +620,7 @@ function controls() {
 }
 function legend() {
   const red = '<span class="dot" style="background:#b8293f"></span>', gold = '<span class="dot" style="background:#d39a12"></span>';
-  const rows = [["🌳", "<b>Tree</b>: one Claude Code session"], ["🏷", "<b>Name</b>: made up for each tree; its title hints at how the session went"], ["🌿", "<b>Limb</b>: a day I came back to that session (newer bark is lighter)"], ["❀", "<b>Cloud of leaves</b>: one message I sent"], [red, "<b>Red</b>: my side, from my messages and typing"], [gold, "<b>Gold</b>: Claude’s output"], ["↔", "<b>Left to right</b>: through the month"], ["↕", "<b>Near and large</b>: bigger sessions"], ["⛰", "<b>Mountains</b>: typing per day"], ["☀", "<b>Sun</b>: drag it to change month; its flares are how my mouse moved"], ["❄", "<b>Weather</b>: follows the season (decoration)"], ["🍂", "<b>Dry leaves</b>: mouse clicks"], ["🐦", "<b>Bird</b>: a focused day, 55 minutes of messages"], ["🦌", "<b>Deer</b>: a weekend without a message"], ["🦉", "<b>Owl</b>: lives in a tree whose session had a message after midnight"]];
+  const rows = [["🌳", "<b>Tree</b>: one Claude Code session"], ["🏷", "<b>Name</b>: made up for each tree; its title hints at how the session went"], ["🌿", "<b>Limb</b>: a day I came back to that session (newer bark is lighter)"], ["❀", "<b>Cloud of leaves</b>: one message I sent"], [red, "<b>Red</b>: my side, from my messages and typing"], [gold, "<b>Gold</b>: Claude’s output"], ["↔", "<b>Left to right</b>: through the month"], ["↕", "<b>Near and large</b>: bigger sessions"], ["⛰", "<b>Mountains</b>: dark is my typing per day, gold behind is Claude’s output per day"], ["☀", "<b>Sun</b>: drag it to change month; its flares are how my mouse moved"], ["❄", "<b>Weather</b>: follows the season (decoration)"], ["🍂", "<b>Dry leaves</b>: mouse clicks"], ["🐦", "<b>Bird</b>: a focused day, 55 minutes of messages"], ["🦌", "<b>Deer</b>: a weekend without a message"], ["🦉", "<b>Owl</b>: lives in a tree whose session had a message after midnight"]];
   $("legend").innerHTML = rows.map(([i, text]) => `<tr><td>${i}</td><td>${text}</td></tr>`).join("");
 }
 function repaint() {
