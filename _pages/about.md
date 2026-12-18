@@ -1,7 +1,7 @@
 ---
 title: About
-subtitle: LLM Research Engineer
-description: LLM Research Engineer.
+subtitle: Research Engineer
+description: Research Engineer at Multiverse Computing. Working on RL post-training, safety and alignment.
 featured_image: /img/sanket.jpg
 permalink: /
 redirect_from:
@@ -11,16 +11,16 @@ redirect_from:
 
 <div class="bio-status" data-animate>
   <span class="bio-status__dot"></span>
-  <span class="bio-status__text">Currently: RL post-training at scale</span>
+  <span class="bio-status__text">Currently: RL post-training, safety and alignment</span>
 </div>
 
-I'm Sanket, an **LLM Research Engineer at [Multiverse Computing](https://www.multiversecomputing.com)**. These days most of my time goes into **post-training LLMs with reinforcement learning** — shaping training data mixes and reward environments, running multi-node GPU training runs, and building evaluation pipelines to figure out what actually improved (and what the model quietly learned to game). I also work close to real-world use cases, adapting efficient models to domain-specific tasks.
+I'm Sanket, a **Research Engineer at [Multiverse Computing](https://www.multiversecomputing.com)**. These days most of my time goes into **post-training LLMs with reinforcement learning** — shaping training data mixes and reward environments, running multi-node GPU training runs, and building evaluation pipelines to figure out what actually improved (and what the model quietly learned to game). I also work on **safety and alignment**, and close to real-world use cases, adapting efficient models to domain-specific tasks.
 <br><br>
 Earlier, I finished my PhD at PAVIS, Italian Institute of Technology under the supervision of Dr. Alessio Del Bue. During my research, I primarily focused on social interaction analysis for first person videos. 
 
 Previously, I have worked with <a href="https://www.bell-labs.com/our-research/future-x-vision/"><b>Nokia Bell Labs</b></a> ,  <a href="https://trezi.com"><b>SmartVizx</b></a> , <a href="https://www.ey.com/en_gl/wavespace/trivandrum"><b>Ernst and Young</b></a>  with their research teams. Besides, I had two startups during my college and filed two provisional patents. I have also been an active participant in technical communities and presented multiple technical talks and workshops at various level(s).
 
-Areas of interest: ***RL for LLMs*** (RLVR, GRPO), ***reward modelling***, ***preference tuning*** (RLHF, DPO), ***evaluation*** and ***efficient models***.
+Areas of interest: ***RL for LLMs*** (RLVR, GRPO), ***safety and alignment***, ***reward modelling***, ***preference tuning*** (RLHF, DPO), ***evaluation*** and ***efficient models***.
 <br>
 PS: Also exploring ***mechanistic interpretability*** — and writing up what I learn along the way on Medium.
 
@@ -36,7 +36,9 @@ Hit me up and lets make another ***podcast.***
 
 ## News [Updates]: <a id="updates"></a>
 
-***<b>Mar'26</b>** : Joined [Multiverse Computing](https://www.multiversecomputing.com) as LLM Research Engineer — working on post-training RL.
+***<b>Nov'26</b>** : RL post-trained **Comet 60B** for agentic capabilities — [model on Hugging Face](https://huggingface.co/MultiverseComputingCAI/Comet_60B_A12B_BF16).
+
+***<b>Mar'26</b>** : Joined [Multiverse Computing](https://www.multiversecomputing.com) as Research Engineer — working on post-training RL, safety and alignment.
 
 ***<b>Jan'25</b>** : Joined [Frontera Health](https://fronterahealth.com/) as Applied Research Scientist.
 
